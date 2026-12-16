@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#e1251b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Imposter">
+<title>Imposter: Unhinged Edition</title>
+<meta name="claude:search" content="A pass-the-phone Imposter party game with cheeky, crude-humor categories like bathroom disasters, awkward turn-ons, group chat chaos and gym crimes. A Questions mode gives the imposter a slightly different question to answer, chaos twists like a Jester, a Snitch or no imposter at all shake up rounds, and losers get punishments. A Dark Mode gives the imposter a different word without telling them. Everyone sees a secret word except the imposter, who has to bluff; then the group discusses and votes. Bold red and yellow warning-sign look, built for phones. Similar to Spyfall or Chameleon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e1251b,#1a0705);--panel:light-dark(#fff,#2b0d0a);--ink:light-dark(#120404,#fbeee9);--on:light-dark(#fff,#fbeee9);--acc:#ffd400;--mute:light-dark(#6b2a24,#c99a92);--line:light-dark(#120404,#ffd400)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.big{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;font-weight:800;min-height:48px;border:3px solid var(--line);border-radius:14px;padding:10px 18px;background:var(--acc);color:#120404;cursor:pointer}
+button.ghost{background:var(--panel);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+input{font:inherit;font-size:16px;min-height:44px;border:3px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel);color:var(--ink);width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:calc(22px + env(safe-area-inset-top)) 16px 6px;max-width:640px;margin:auto;color:var(--on)}
+header h1{font-size:clamp(34px,9vw,52px)}
+header h1 span{color:var(--acc)}
+header p{margin:6px 0 0;font-weight:600;opacity:.9}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.twist{background:#120404;color:#fff;border:3px solid var(--acc);border-radius:16px;padding:14px;margin:12px 0;text-align:left}
+.twist b{font-family:Bungee;font-weight:400;color:var(--acc);font-size:20px;display:block;margin-bottom:4px}
+main{max-width:640px;margin:auto;padding:10px 16px 40px}
+.card{background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:18px;margin-top:16px;box-shadow:6px 6px 0 #120404}
+.card h2{font-size:20px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:48px;padding:0;font-size:22px}
+.step b{font-family:Bungee;font-size:28px;min-width:44px;text-align:center}
+.lbl{flex:1 1 160px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--panel);color:var(--ink);font-weight:700;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);color:#120404}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.go{width:100%;font-size:20px;margin-top:18px;font-family:Bungee;font-weight:400}
+.hide{display:none!important}
+.sw{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px}
+.sw input{width:24px;height:24px;min-height:0}
+small{color:var(--mute)}
+</style>
+<header>
+<h1>Imposter: <span>Unhinged</span> Edition</h1>
+<p>One phone. One liar. A lot of questionable words.</p>
+</header>
+<main>
+<section id="setup">
+<div class="card">
+<h2>Mode</h2>
+<div class="chips"><button class="chip" id="mW" aria-pressed="true">Words</button><button class="chip" id="mD" aria-pressed="false">Dark Mode</button><button class="chip" id="mQ" aria-pressed="false">Questions</button></div>
+<p style="margin:10px 0 0" id="mDesc"><small>Everyone gets the same secret word. The imposter only knows they're the imposter.</small></p>
+</div>
+<div class="card">
+<h2>Players</h2>
+<div class="row"><span class="lbl">How many people?</span><div class="step"><button class="ghost" data-d="p,-1" aria-label="Fewer players">−</button><b id="pN">5</b><button class="ghost" data-d="p,1" aria-label="More players">+</button></div></div>
+<div class="row" style="margin-top:10px"><span class="lbl">Imposters</span><div class="step"><button class="ghost" data-d="i,-1" aria-label="Fewer imposters">−</button><b id="iN">1</b><button class="ghost" data-d="i,1" aria-label="More imposters">+</button></div></div>
+<p style="margin:14px 0 6px;font-weight:700">Names <small>(optional)</small></p>
+<div class="names" id="names"></div>
+</div>
+<div class="card">
+<h2>Categories</h2>
+<div class="chips" id="cats"></div>
+<div class="row" style="margin-top:12px"><button class="ghost" id="allC">All</button><button class="ghost" id="noneC">None</button></div>
+</div>
+<div class="card">
+<h2>House rules</h2>
+<label class="sw" id="hintRow"><input type="checkbox" id="hint" checked> Imposter sees the category</label>
+<label class="sw"><input type="checkbox" id="timer" checked> 3-minute discussion timer</label>
+<label class="sw"><input type="checkbox" id="twists" checked> Chaos twists (some rounds go sideways)</label>
+<label class="sw"><input type="checkbox" id="punish" checked> Punishment for the losers</label>
+</div>
+<button class="go" id="start">Deal the words</button>
+</section>
+
+<style>
+#deal .card{text-align:center;padding:28px 18px;min-height:56vh;display:flex;flex-direction:column;justify-content:center;gap:16px}
+#who{font-size:clamp(28px,8vw,44px)}
+#secret{font-size:clamp(30px,9vw,50px);color:#e1251b;word-break:break-word}
+.imp #secret{color:var(--ink)}
+#secret.q{font-family:Inter,sans-serif;font-weight:800;font-size:clamp(24px,6.5vw,34px);line-height:1.2;color:var(--ink)}
+.outq{font-family:Inter,sans-serif;font-weight:800;font-size:clamp(20px,5.5vw,28px);line-height:1.25;margin:4px 0 0}
+#sub{font-weight:700;color:var(--mute)}
+.tag{display:inline-block;background:#120404;color:var(--acc);font-family:Bungee;padding:6px 14px;border-radius:10px;font-size:20px;align-self:center}
+.prog{color:var(--on);font-weight:700;text-align:center;margin-top:14px}
+</style>
+<section id="deal" class="hide">
+<div class="card" id="dealCard">
+<div id="pre">
+<p style="margin:0;font-weight:700">Pass the phone to</p>
+<h2 id="who">Player 1</h2>
+<p><small>Nobody else peeks. Seriously.</small></p>
+<button id="reveal" class="go">Show my word</button>
+</div>
+<div id="post" class="hide">
+<span class="tag" id="tag">Your word</span>
+<div id="secret" class="big"></div>
+<div id="sub"></div>
+<button id="next" class="go">Hide it &amp; pass</button>
+</div>
+</div>
+<p class="prog" id="prog"></p>
+</section>
+
+<style>
+#play .card{text-align:center}
+#clock{font-family:Bungee;font-size:clamp(56px,18vw,96px);line-height:1;margin:8px 0}
+#first{font-size:clamp(22px,6vw,30px)}
+.out{font-size:clamp(28px,8vw,44px);color:#e1251b;word-break:break-word}
+.btns{display:grid;gap:10px;margin-top:14px}
+</style>
+<section id="play" class="hide">
+<div class="card">
+<p style="margin:0;font-weight:700">Going first</p>
+<h2 id="first"></h2>
+<div class="twist hide" id="twistBox"></div>
+<p><small id="howTo">Each person says one word or clue about the secret. Go around a few times, then vote on who's faking it.</small></p>
+<div id="clockWrap"><div id="clock">3:00</div>
+<div class="row" style="justify-content:center"><button class="ghost" id="pause">Pause</button><button class="ghost" id="add">+30s</button></div></div>
+<div class="btns"><button id="show" class="go">Reveal the imposter</button></div>
+</div>
+<div class="card hide" id="ans">
+<p style="margin:0;font-weight:700">The imposter was</p>
+<h2 class="out" id="impNames"></h2>
+<p style="margin:12px 0 0;font-weight:700" id="wordLbl">The word was</p>
+<h2 class="out" id="wordOut"></h2>
+<div class="twist hide" id="twistOut"></div>
+<div id="impQ" class="hide"><p style="margin:12px 0 0;font-weight:700">The imposter's question was</p><p class="outq" id="impQOut"></p></div>
+<div class="twist hide" id="punOut"></div>
+<div class="btns"><button id="again" class="go">Same crew, new word</button><button class="ghost" id="back">Change settings</button></div>
+</div>
+</section>
+</main>
+
+<script>
+{
+const C={
+"Bathroom Disasters":["Clogged toilet","No toilet paper","Gas station bathroom","Porta-potty","Courtesy flush","Auto-flush toilet","Splash-back","Shared stall","Plunger","Bathroom at a party","Air freshener","Holding it on a road trip","Public urinal","Someone knocks","Wet toilet seat","Paper towel only","Broken lock","Shower drain hair","Out of soap","Toilet seat left up","Hand dryer that does nothing","Bathroom line at a concert","Mystery puddle","Dorm shower","Walking out with TP on your shoe"],
+"Gross Body Stuff":["Morning breath","Armpit sweat","Earwax","Toe jam","Belly button lint","Boogers","Pimple","Ingrown toenail","Back hair","Dandruff","Foot fungus","Swamp butt","Burp","Hangnail","Sneeze without covering","Cracked heels","Greasy hair","Pit stains","Nose hair","Crusty eyes","Sweaty palms","Cold sore","Bad sunburn peel","Long pinky nail","Hot breath"],
+"Bad Date Moves":["Chewing with mouth open","Talking about your ex","Splitting the bill to the cent","Mom calls mid-date","Catfished","Ghosting","Bringing a friend","Food in teeth","Showing up late","Checking your phone","Fake emergency call","Ordering for them","Bad cologne","Trauma dumping","Showing up in a gym fit","Asking for a discount","Ordering the most expensive thing","Bringing up marriage","Falling asleep","Picking their teeth","Bragging about money","Flirting with the waiter","Sharing your screen time","Arguing with the waiter","Driving a messy car"],
+"Things You Hide From Your Mom":["Report card","Browser history","Vape","Detention slip","Tattoo","Phone bill","Speeding ticket","Secret snack stash","Fake ID","Hickey","Dented car","Group chat","Online purchase","Skipped class","Empty cans in your room","Party pics","Your Venmo","Your search history","Missed curfew","Bank account balance","Credit card bill","Dating app","Broken window","Who you were with last night","Hangover"],
+"Gym Crimes":["Not wiping the bench","Grunting","Curling in the squat rack","Mirror selfies","Dropping weights","Hogging the machine","Sweaty headband","Skipping leg day","Smelly locker room","Tiny shorts","Protein farts","Gym bro","Spotting badly","Leaving plates on the bar","Ego lifting","Loud music without headphones","Filming people","Coaching strangers","Taking calls on the treadmill","Barefoot deadlifts","Sitting on the machine scrolling","Drinking from the fountain with your mouth on it","Cologne cloud","Leaving sweat puddles","Half reps"],
+"Awkward Moments":["Waving back at someone who wasn't waving","Calling the teacher mom","Fly is down","Walking into glass","Tripping in public","Rejected high five","Accidental reply-all","Laughing at a funeral","Forgetting someone's name","Smelly elevator","Butt dial","Liking an old photo","Saying 'you too' to the waiter","Voice crack","Holding the door too early","Stomach growling in class","Getting caught singing in the car","Sending a text about someone to that person","Both going the same way","Mispronouncing a name","Fake laughing too loud","Waiter says enjoy your meal","Seeing your teacher at the store","Pulling a push door","Hiccups during a speech"],
+"Party Fouls":["Spilled drink on the couch","Puking in the sink","Throwing up in an Uber","Passing out first","Sharpie on the face","Lampshade on head","Eating all the pizza","Breaking the TV","Neighbor calls cops","Double-dipping","Crying in the bathroom","Stealing the aux","Uninvited guest","Leaving without saying bye","Spilling on the beer pong table","Breaking a bathroom door","Peeing in the closet","Blasting a bad song","Starting a fight","Drunk texting your ex","Getting cut off","Sleeping in the tub","Losing your phone","Puking on someone's shoes","Calling an Uber to the wrong house"],
+"Sketchy Places":["Gas station sushi","Motel","Back alley","Truck stop","Strip mall massage place","Abandoned mall","Van with no windows","Haunted house","24-hour laundromat","Dollar store","Bus station at 3am","Discount buffet","Dark parking garage","Pawn shop","Hookah lounge","Tattoo shop at midnight","Basement party","Train tracks","Old gas station","Back of a club","Rest stop","Frat house basement","Shady car wash","Smoke shop","Abandoned hospital"],
+"Cringe Social Media":["Thirst trap","Vague post","Gym selfie","Couple's account","Crypto bro","Influencer apology","Duck face","Reply guy","Inspirational quote","Food pic","Live stream fail","Cancelled","Sub-tweet","Fake giveaway","Hashtag overload","Couple TikTok dance","Posting your workout","Gender reveal video","Baby voice on stories","Close friends story","Posting your car","Self-quote caption","Prank video","Mukbang","LinkedIn humblebrag"],
+"Awkward Turn-Ons":["Forearms","Deep voice","Good handwriting","Parallel parking perfectly","Smelling like fresh laundry","Accent","Rolled-up sleeves","Being bad at texting back","Gray sweatpants","Someone who cooks","Confidence at karaoke","Glasses","Nerdy rants","Holding the door","Laughing at their own joke","Tall","Driving with one hand","Messy bun","Good hand veins","Fresh haircut","Gold chain","Smells like cologne","Plays guitar","Good at video games","Dimples"],
+"Awkward Turn-Offs":["Bad breath","Rude to waiters","Wet handshake","Crocs with socks","Loud chewing","Baby voice","Still talks to their ex","Mommy's boy","No eyebrows","Bad tipper","Chews ice","Too much cologne","Sends voice memos","Long toenails","Says 'literally' every sentence","Clingy","Sore loser","Talks during movies","Wears sunglasses inside","Talks about crypto","Bad shoes","Vapes indoors","Chews with mouth open","Uses too many emojis","Peaked in high school"],
+"Group Chat Chaos":["Left on read","Screenshot leak","Muted chat","Leaving the chat","Wrong chat text","Voice memo spam","Typing for forever","One-word reply","Hearting a message","Inside joke","Renamed group chat","Starting drama","Meme dump","3am text","Chat named after an inside joke","Poll nobody answers","Someone adds a random","Sending a screenshot of the chat to the chat","Fake breaking news","Accidental selfie","Location sharing","Pinned message","Old message resurfaced","Chat goes silent","Everyone leaves on read"],
+"Friend Group Roles":["The mom friend","The broke one","The one always late","The flirt","The driver","The gossip","The one who never pays back","The drama queen","The lightweight","The third wheel","The planner","The one with a curfew","The hype man","The ghost","The gym rat","The one who never drinks","The DJ","The one who disappears at parties","The one with the car","The therapist friend","The clown","The one who always has a new crush","The one with strict parents","The one who's always hungry","The one who knows everyone"],
+"Social Situations":["Awkward silence","Third wheeling","Meeting the parents","Small talk","First day at school","Group project","Sleepover","Prom","Wedding reception","Family reunion","Job interview","Blind date","Double date","Birthday party","House party","Formal","Tailgate","Rush week","Spring break","Graduation","Bar crawl","Game night","Road trip","Pool party","Bonfire"],
+"Slang & Texting":["Rizz","Sus","No cap","Mid","Simp","Situationship","Lowkey","Delulu","Ate","Bet","Ick","Main character","Glazing","Aura","Cooked","Gyat","Skibidi","Fanum tax","Bussin","Pookie","Bro code","Sending it","Ratio","Valid","Opp"],
+"Weird Smells":["Wet dog","Old fridge","Hot garbage","Gym bag","Burnt popcorn","Rotten eggs","Teen boy's room","Fart in a car","Fish market","Grandma's perfume","Sewer","Old sneakers","Skunk","Microwaved fish at work","Frat house on Sunday","Hockey gear","Burnt hair","Hot car","Vomit","Cheap body spray","Gas leak","Moldy bread","Wet towel","Spilled beer carpet","Port-a-potty in summer"]};
+const Q={
+"Who's Most Likely (point)":[
+["Who's most likely to get kicked out of a party?","Who's most likely to throw the best party?"],
+["Who's most likely to cry during a movie?","Who's most likely to fall asleep during a movie?"],
+["Who's most likely to text their ex at 2am?","Who's most likely to still be awake at 2am?"],
+["Who has the best rizz here?","Who's the best dressed here?"],
+["Who has the worst rizz here?","Who's the worst texter here?"],
+["Who would die first in a horror movie?","Who would be the worst at hide and seek?"],
+["Who has the most embarrassing search history?","Who spends the most time on their phone?"],
+["Who's most likely to have a secret relationship?","Who's best at keeping a secret?"],
+["Who's most likely to fart and blame someone else?","Who's the worst liar here?"],
+["Who's the biggest flirt here?","Who's the loudest person here?"],
+["Who would be the worst roommate?","Who has the messiest room?"],
+["Who's most likely to clog someone else's toilet?","Who eats the most?"],
+["Who's most likely to get catfished?","Who's most likely to fall for a scam?"],
+["Who's most likely to end up in jail?","Who's most likely to end up famous?"],
+["Who's most likely to marry someone they met online?","Who's most likely to get married first?"],
+["Who would you trust least with your phone unlocked?","Who would you trust least to drive your car?"],
+["Who's most likely to get a terrible tattoo?","Who's most likely to dye their hair a crazy color?"],
+["Who's the most dramatic?","Who complains the most?"],["Who's most likely to puke at a party?", "Who's most likely to fall asleep first at a party?"],["Who's most likely to get a girlfriend this semester?", "Who's most likely to get a 4.0 this semester?"],["Who's most likely to get caught sneaking someone in?", "Who's most likely to get caught skipping class?"],["Who's most likely to start a fight at a bar?", "Who's most likely to get kicked out of a bar?"],["Who's most likely to drunk text the group chat?", "Who's most likely to send voice memos in the group chat?"],["Who has the worst taste in women?", "Who has the worst taste in music?"],["Who's most likely to cry after a breakup?", "Who's most likely to cry at graduation?"]],
+"Numbers (hold up fingers)":[
+["How many crushes have you had this year?","How many hours of sleep do you get a night?"],
+["How many days could you go without showering?","How many days could you go without your phone?"],
+["How many slices of pizza can you eat at once?","How many tacos can you eat at once?"],
+["How many people here have you seen cry?","How many people here have you been to their house?"],
+["How many exes do you have?","How many close friends do you have?"],
+["How many times have you been rejected?","How many times have you broken a bone?"],
+["How many lies have you told today?","How many cups of water have you had today?"],
+["How many people have you ghosted?","How many group chats are you in?"],
+["How many times have you been caught sneaking out?","How many times have you gotten detention?"],
+["How many people in this room would you kiss for $1,000?","How many people in this room would you lend $20 to?"],
+["How many minutes do you spend on the toilet?","How many minutes does it take you to shower?"],
+["How many times a week do you skip brushing your teeth?","How many times a week do you eat fast food?"],["How many hours did you spend on your phone yesterday?", "How many hours did you sleep last night?"],["How many people have you DMed first this year?", "How many concerts have you been to?"],["How many times have you thrown up from drinking?", "How many times have you been to the ER?"],["How many dates have you been on this year?", "How many movies have you seen in theaters this year?"],["How many people in this room have seen you cry?", "How many people in this room have you fought with?"],["How many classes have you skipped this month?", "How many times have you worked out this month?"],["How many shots could you take before you're done?", "How many hot wings could you eat before you're done?"],["How many times have you been left on read this week?", "How many times have you called your mom this week?"],["How many people's numbers do you have memorized?", "How many states have you been to?"],["How many days in a row have you worn the same hoodie?", "How many pairs of shoes do you own?"],["How many people here would you take on a road trip?", "How many people here would you trust to cut your hair?"],["How many times have you been rejected by a crush?", "How many times have you failed a test?"],["How many hours could you go without eating?", "How many hours could you go without talking?"]],
+"Rate It 1–10":[
+["Rate your rizz, 1 to 10","Rate your cooking, 1 to 10"],
+["How bad is your morning breath, 1 to 10?","How grumpy are you in the morning, 1 to 10?"],
+["How jealous do you get, 1 to 10?","How competitive are you, 1 to 10?"],
+["How good a kisser are you, 1 to 10?","How good a dancer are you, 1 to 10?"],
+["How weird is your family, 1 to 10?","How strict are your parents, 1 to 10?"],
+["How attractive is the person on your left, 1 to 10?","How funny is the person on your left, 1 to 10?"],
+["How messy is your room right now, 1 to 10?","How hungry are you right now, 1 to 10?"],
+["How sus is your search history, 1 to 10?","How addicted to your phone are you, 1 to 10?"],
+["How clingy are you in a relationship, 1 to 10?","How good are you at texting back, 1 to 10?"],
+["How much do you stink after the gym, 1 to 10?","How hard do you work out, 1 to 10?"],["Rate your dance moves when you're drunk, 1 to 10", "Rate your singing voice, 1 to 10"],["How bad was your worst hangover, 1 to 10?", "How bad was your worst sunburn, 1 to 10?"],["Rate your dating life right now, 1 to 10", "Rate your sleep schedule right now, 1 to 10"],["How much of a simp are you, 1 to 10?", "How much of a mama's boy are you, 1 to 10?"],["How good is your fit today, 1 to 10?", "How good is your haircut right now, 1 to 10?"],["How likely are you to text your ex tonight, 1 to 10?", "How likely are you to go to class tomorrow, 1 to 10?"],["How much do you trust the person on your right, 1 to 10?", "How well do you know the person on your right, 1 to 10?"],["How good is your aura, 1 to 10?", "How good is your cooking, 1 to 10?"],["How embarrassing is your camera roll, 1 to 10?", "How messy is your car, 1 to 10?"],["How loud are you when you're drunk, 1 to 10?", "How loud are you when you're watching sports, 1 to 10?"],["How good is your pickup game, 1 to 10?", "How good are you at beer pong, 1 to 10?"],["How much do you stalk your crush online, 1 to 10?", "How much do you check sports scores, 1 to 10?"],["How much of a lightweight are you, 1 to 10?", "How bad is your sense of direction, 1 to 10?"],["How good of a wingman are you, 1 to 10?", "How good of a driver are you, 1 to 10?"],["How hot was your last crush, 1 to 10?", "How good was your last meal, 1 to 10?"]],
+"Name It":[
+["Name a celebrity you'd date","Name a celebrity you'd want as a best friend"],
+["Best place for a first date?","Worst place for a first date?"],
+["First thing you notice on someone you're into?","First thing you notice when you meet someone?"],
+["Weirdest place you've fallen asleep?","Weirdest place you've eaten?"],
+["Grossest food?","Most overrated food?"],
+["Worst pickup line you can think of?","Worst excuse for being late?"],
+["Worst thing to say on a first date?","Worst thing to say at a funeral?"],
+["What's your biggest turn-on?","What's your favorite thing about yourself?"],
+["What's your biggest ick?","What's your biggest pet peeve?"],
+["Worst place to fart?","Worst place to sneeze?"],
+["What would you do with a million dollars?","What would you do if you were invisible for a day?"],
+["Who's your celebrity crush?","Who's your favorite rapper?"],["Best drink to get at a party?", "Best snack to get at a gas station?"],["Worst thing to find in your bed?", "Worst thing to find in your food?"],["Best pregame song?", "Best workout song?"],["Worst way to get dumped?", "Worst way to get fired?"],["Who in here would you want as your wingman?", "Who in here would you want on your team in a fight?"],["What's the most embarrassing thing you've done drunk?", "What's the most embarrassing thing you've done in class?"],["What's the worst nickname someone could have?", "What's the worst name for a pet?"],["What's the best excuse to leave a bad date?", "What's the best excuse to skip class?"],["What's the first thing you'd do if you woke up as a girl?", "What's the first thing you'd do if you woke up rich?"],["Worst text to get from your mom?", "Worst text to get from your boss?"],["Most attractive job?", "Highest paying job?"],["Worst thing to say during a hookup?", "Worst thing to say during a job interview?"],["Best place to hide something from your parents?", "Best place to hide during hide and seek?"]]};
+const $=id=>document.getElementById(id);
+const PUB=[
+["Accent round","Every clue or answer has to be said in your worst accent. Break character and you're sus."],
+["Sports announcer","Say everything like you're calling the last second of the NBA Finals."],
+["Whisper only","Nobody can talk above a whisper. Loud people get extra suspicion."],
+["Speed round","Only 60 seconds. Panic is allowed."],
+["Charades","No talking for your clue: act it out. Questions mode: point or hold up fingers only."],
+["Compliment tax","Before every clue or answer, you have to compliment the person on your right."],
+["Stand up","Whoever is talking has to stand on their chair (or at least stand up)."],
+["Rhyme time","Every clue or answer has to rhyme with the last person's. Good luck."]];
+const SEC={
+none:["Nobody was the imposter!","Everyone had the same thing. You all just accused your friends for no reason."],
+all:["Everyone was the imposter!","Every single person was bluffing. Nobody actually knew the word."],
+double:["Double trouble!","There was a secret extra imposter this round."],
+jester:["The Jester","One player was secretly the Jester and wanted to get voted out. If you voted them, the Jester wins."],
+snitch:["The Snitch","One player knew who the imposter was the whole time."]};
+const PUN=["Read your last sent text out loud","Show the group your screen time","Do your best runway walk across the room","Talk in third person until next round","Sing the chorus of the last song you played","Let the winners pick your next lock screen for a day","Do 10 pushups while everyone counts","Do an impression of someone in the room","Show the 5th photo in your camera roll","Speak only in questions next round","Give the imposter a dramatic slow clap","Call the next round's words in a baby voice","Let someone send an emoji (their pick) to your crush or best friend","Hold a plank until the next round is dealt"];
+let tw=null,pub=null,jest=-1,snitch=-1;
+let mode='w',P=5,I=1,names=[],sels={w:new Set(Object.keys(C)),q:new Set(Object.keys(Q))},turn=0,word='',alt='',cat='',imps=[],left=180,tick=null,run=false,last='';
+const D=()=>mode==='q'?Q:C,K=()=>mode==='q'?'q':'w',sel=()=>sels[K()];
+const show=s=>['setup','deal','play'].forEach(x=>$(x).classList.toggle('hide',x!==s));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function drawNames(){const box=$('names');const old=[...box.querySelectorAll('input')].map(i=>i.value);box.innerHTML=Array.from({length:P},(_,k)=>`<input id="n${k}" placeholder="Player ${k+1}" aria-label="Player ${k+1} name" value="${esc(old[k]||names[k]||'')}">`).join('')}
+function drawCats(){$('cats').innerHTML=Object.keys(D()).map(c=>`<button class="chip" aria-pressed="${sel().has(c)}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}
+function setMode(m){mode=m;$('mW').setAttribute('aria-pressed',m==='w');$('mD').setAttribute('aria-pressed',m==='d');$('mQ').setAttribute('aria-pressed',m==='q');$('hintRow').classList.toggle('hide',m!=='w');$('mDesc').innerHTML=m==='d'?'<small>Everyone gets the same word, except the imposter, who secretly gets a different word from the same category and doesn\'t know they\'re the imposter. Nobody knows who\'s who.</small>':m==='q'?'<small>Everyone gets the same question, except the imposter, who secretly gets a different one and doesn\'t know it. Answer all at once and spot who\'s off.</small>':'<small>Everyone gets the same secret word. The imposter only knows they\'re the imposter.</small>';drawCats()}
+$('mW').onclick=()=>setMode('w');$('mD').onclick=()=>setMode('d');$('mQ').onclick=()=>setMode('q');
+function upd(){$('pN').textContent=P;$('iN').textContent=I;drawNames()}
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.d.split(',');if(k==='p'){P=Math.min(16,Math.max(3,P+ +d));I=Math.min(I,Math.max(1,Math.floor((P-1)/2)))}else I=Math.min(Math.max(1,Math.floor((P-1)/2)),Math.max(1,I+ +d));upd()});
+$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c,s=sel();s.has(c)?s.delete(c):s.add(c);drawCats()};
+$('allC').onclick=()=>{sels[K()]=new Set(Object.keys(D()));drawCats()};
+$('noneC').onclick=()=>{sel().clear();drawCats()};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function newRound(){
+ if(!sel().size){sels[K()]=new Set(Object.keys(D()));drawCats()}
+ names=Array.from({length:P},(_,k)=>($('n'+k)?.value.trim())||'Player '+(k+1));
+ let n=0;do{cat=pick([...sel()]);const it=pick(D()[cat]);if(mode==='q'){word=it[0];alt=it[1]}else{word=it;alt=mode==='d'?pick(D()[cat].filter(x=>x!==it)):''}}while(word===last&&++n<20);last=word;
+ const ids=[...Array(P).keys()].sort(()=>Math.random()-.5);imps=ids.slice(0,I);
+ tw=null;pub=null;jest=-1;snitch=-1;
+ if($('twists').checked&&Math.random()<.45){
+  const opts=['none','double','jester','snitch'];if(mode==='w')opts.push('all');
+  if(Math.random()<.4)pub=pick(PUB);else{tw=pick(opts);
+   const rest=[...Array(P).keys()].filter(i=>!imps.includes(i));
+   if(tw==='none')imps=[];
+   else if(tw==='all')imps=[...Array(P).keys()];
+   else if(tw==='double'){if(rest.length>1)imps.push(rest.shift());else tw=null}
+   else if(tw==='jester'){if(rest.length>1)jest=pick(rest);else tw=null}
+   else if(tw==='snitch'){if(rest.length>1)snitch=pick(rest);else tw=null}}}
+ turn=0;stop();left=pub&&pub[0]==='Speed round'?60:180;show('deal');card();
+}
+function card(){$('pre').classList.remove('hide');$('post').classList.add('hide');$('dealCard').classList.remove('imp');$('who').textContent=names[turn];$('prog').textContent=`${turn+1} of ${P}`}
+$('reveal').onclick=()=>{const im=imps.includes(turn),q=mode==='q';$('secret').classList.toggle('q',q);
+ if(mode==='d'){$('tag').textContent='Your word';$('secret').textContent=im?alt:word;$('sub').textContent='Category: '+cat+'. You might be the imposter. You might not.'}
+ else if(q){$('tag').textContent='Your question';$('secret').textContent=im?alt:word;$('sub').textContent="Remember your answer. Don't say it yet."}
+ else{$('dealCard').classList.toggle('imp',im);$('tag').textContent=im?'You are the':'Your word';$('secret').textContent=im?'IMPOSTER':word;$('sub').textContent=im?($('hint').checked?'Category: '+cat+'. Blend in.':'No hints. Good luck, liar.'):'Category: '+cat}
+ if(turn===jest){$('dealCard').classList.add('imp');$('tag').textContent='You are the';$('secret').classList.remove('q');$('secret').textContent='JESTER';$('sub').textContent=(q?'Your question: '+word:'Your word: '+word)+'. Secret goal: act sus and get voted out as the imposter.'}
+ if(turn===snitch)$('sub').textContent+=' Psst... the imposter is '+imps.map(i=>names[i]).join(' & ')+'. Don\'t make it obvious.';
+ $('next').textContent=turn===P-1?'Hide it & start':'Hide it & pass';$('pre').classList.add('hide');$('post').classList.remove('hide')};
+$('next').onclick=()=>{turn++;if(turn<P)return card();show('play');$('ans').classList.add('hide');$('show').closest('.card').classList.remove('hide');
+ $('howTo').textContent=mode==='q'?'Count down 3-2-1 and everyone answers at once (point, hold up fingers, or say it). Defend your answer, then vote on whose answer doesn\'t fit.':'Each person says one word or clue about the secret. Go around a few times, then vote on who\'s faking it.';
+ $('twistBox').classList.toggle('hide',!pub);if(pub)$('twistBox').innerHTML='<b>Twist: '+esc(pub[0])+'</b>'+esc(pub[1]);
+ $('show').textContent=mode==='q'?'Reveal the real question':'Reveal the imposter';
+ $('first').textContent=names[Math.floor(Math.random()*P)];$('clockWrap').classList.toggle('hide',!$('timer').checked);fmt();if($('timer').checked)go()};
+function fmt(){$('clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')}
+function go(){run=true;$('pause').textContent='Pause';clearInterval(tick);tick=setInterval(()=>{if(left>0){left--;fmt()}if(!left){stop();$('clock').textContent='VOTE!'}},1000)}
+function stop(){run=false;clearInterval(tick);$('pause').textContent='Resume'}
+$('pause').onclick=()=>run?stop():left&&go();
+$('add').onclick=()=>{left+=30;fmt();if(!run)go()};
+$('show').onclick=()=>{stop();const q=mode==='q',dk=mode==='d';$('impNames').textContent=imps.length?(imps.length===P?'Everyone':imps.map(i=>names[i]).join(' & ')):'Nobody';
+ const t=tw&&SEC[tw];$('twistOut').classList.toggle('hide',!t);if(t)$('twistOut').innerHTML='<b>Twist: '+esc(t[0])+'</b>'+esc(t[1])+(tw==='jester'?' The Jester was '+esc(names[jest])+'.':'')+(tw==='snitch'?' The Snitch was '+esc(names[snitch])+'.':'');
+ $('punOut').classList.toggle('hide',!$('punish').checked);$('punOut').innerHTML='<b>Losers must…</b>'+esc(pick(PUN))+'<br><small style="color:#ddd">Losers: anyone who voted wrong. If the imposter got away with it, everyone else loses.</small>';$('wordLbl').textContent=q?'The real question was':dk?'The real word was':'The word was';$('wordOut').textContent=word;$('wordOut').className=q?'outq':'out';$('impQ').classList.toggle('hide',!(q||dk)||!imps.length);$('impQ').firstChild.textContent=dk?"The imposter's word was":"The imposter's question was";$('impQOut').textContent=alt;$('impQOut').className=dk?'out':'outq';$('ans').classList.remove('hide');$('show').closest('.card').classList.add('hide')};
+$('again').onclick=newRound;
+$('back').onclick=()=>{stop();show('setup')};
+$('start').onclick=newRound;
+upd();drawCats();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
